@@ -37,11 +37,17 @@ def at_root(rel: str | Path) -> Path:
 def bootstrap_runtime_files() -> None:
     """Ensure writable settings.json, profile.json, and initial reports exist beside the .exe."""
     ROOT_DIR.mkdir(parents=True, exist_ok=True)
-    for fname in ("settings.json", "profile.json"):
+    for fname, fallback in (
+        ("settings.json", "settings.example.json"),
+        ("profile.json", "profile.example.json"),
+    ):
         dst = ROOT_DIR / fname
-        src = BUNDLE_DIR / fname
-        if not dst.is_file() and src.is_file():
-            shutil.copy2(src, dst)
+        if dst.is_file():
+            continue
+        for candidate in (BUNDLE_DIR / fname, BUNDLE_DIR / fallback, ROOT_DIR / fallback):
+            if candidate.is_file() and candidate.resolve() != dst.resolve():
+                shutil.copy2(candidate, dst)
+                break
     # Seed bundled initial reports on first launch of a portable exe if reports/ is empty
     dst_reports = ROOT_DIR / "reports"
     src_reports = BUNDLE_DIR / "reports"
