@@ -77,6 +77,7 @@ Displays actual completed agent actions with timestamps and execution durations 
 ```powershell
 git clone https://github.com/priyeshskulkarni/Revenue-OS.git
 cd Revenue-OS
+pip install -r requirements.txt
 
 # Copy safe templates (runtime data, settings & outbox are gitignored)
 copy settings.example.json settings.json
