@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Revenue_OS — AI Multi-Agent Office</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/visualizer.js" defer></script>
+  <script src="/browser_studio.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script type="module" src="/office3d_scene.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <!-- Minimalist Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-orb" aria-hidden="true">∞</div>
+      <div>
+        <h1>Revenue_OS</h1>
+        <p>Your 9 AI Assistants · Real-Time Office</p>
+      </div>
+    </div>
+
+    <div class="goal-pill" title="Monthly Earnings Progress">
+      <div class="goal-meta">
+        <span>MONTHLY GOAL</span>
+        <strong id="topTargetText">$0 / $5,000</strong>
+      </div>
+      <div class="goal-track"><div id="topTargetBar" class="goal-fill"></div></div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnAutoPilot" class="btn btn-auto on" type="button" title="100% automated background tracking, mail reply checks &amp; analysis">⚡ Auto: ON</button>
+      <button id="btnLaunchCampaign" class="btn btn-primary" type="button">▶ Find Work &amp; Draft Emails</button>
+      <button id="btnThemeToggle" class="btn btn-ghost icon-btn" type="button" title="Switch Light / Dark theme" aria-label="Switch Light or Dark theme">☀️</button>
+      <button id="btnOpenSettings" class="btn btn-ghost" type="button">⚙ Settings <span id="settingsConnDot" class="mini-dot"></span></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- MINIMALIST N8N-STYLE 9-AGENT WORKFLOW CANVAS (Default) + Optional 3D Office -->
+    <section class="workflow-stage-card" id="workflowCanvasStage" aria-label="9-Agent Multi-Agent Workflow Canvas">
+      <div class="workflow-stage-head">
+        <div class="row-between" style="gap:10px">
+          <span class="pulse-dot" id="sysPulseDot"></span>
+          <strong style="font-size:13.5px">9-Agent Workflow Canvas</strong>
+          <span id="sysStatusLabel" class="muted small">All 9 assistants standing by</span>
+        </div>
+        <div class="view-toggle-group" role="group" aria-label="Stage view">
+          <button type="button" id="btnViewWorkflow" class="view-toggle-btn active">Workflow Graph</button>
+          <button type="button" id="btnView3D" class="view-toggle-btn">3D Office</button>
+        </div>
+      </div>
+
+      <div id="dagStage" class="workflow-canvas-dotbg"></div>
+
+      <div id="wfNodeBar" class="workflow-node-bar">
+        <div class="row-between" style="gap:10px">
+          <strong id="wfNodeTitle">Nova (Orchestrator)</strong>
+          <span id="wfNodeState" class="status-badge idle">ready</span>
+          <span id="wfNodeSummary" class="muted">Click any workflow node to inspect its latest run or trigger that specialist individually.</span>
+        </div>
+        <button type="button" id="btnRunSelectedNode" class="btn btn-primary small-btn">▶ Run Selected Agent</button>
+      </div>
+    </section>
+
+    <section class="office3d-stage" id="office3dStage" hidden aria-label="Real-Time 3D AI Assistant Office">
+      <div class="office3d-viewport">
+        <canvas id="office3dCanvas" aria-label="Real-time 3D office with 9 AI assistants"></canvas>
+        <div id="office3dLabels" class="office3d-labels"></div>
+
+        <div class="hud-float hud-tr" role="group" aria-label="Camera views">
+          <button type="button" class="chip-btn" data-cam-preset="overview" aria-pressed="true">Overview</button>
+          <button type="button" class="chip-btn" data-cam-preset="podium" aria-pressed="false">Center</button>
+          <button type="button" class="chip-btn" data-cam-preset="floor" aria-pressed="false">Top</button>
+          <button type="button" id="office3dFullscreen" class="chip-btn" title="Fullscreen">⛶</button>
+        </div>
+
+        <!-- Click-to-Inspect Floating Bot Quick Card -->
+        <div id="botQuickCard" class="bot-quick-card" hidden>
+          <div class="bqc-head">
+            <img id="bqcAvatar" src="/assets/avatar_orchestrator.jpg?v=cute" alt="" />
+            <div class="bqc-meta">
+              <strong id="bqcName">Nova</strong>
+              <span id="bqcRole" class="muted small">Mission Commander</span>
+            </div>
+            <span id="bqcState" class="status-badge idle">ready</span>
+            <button type="button" id="btnCloseBotCard" class="icon-x" aria-label="Close">×</button>
+          </div>
+          <p id="bqcSummary" class="bqc-summary"></p>
+          <div class="bqc-actions">
+            <button type="button" id="btnRunSelectedBot" class="btn btn-primary small-btn">▶ Run Now</button>
+            <span id="bqcLastRun" class="muted tiny">Ready</span>
+          </div>
+        </div>
+
+        <div class="hud-float hud-br muted tiny">Drag to rotate · Scroll to zoom · Click any robot</div>
+      </div>
+    </section>
+
+    <!-- 3 Clean, Plain-English Workspace Tabs -->
+    <nav class="workspace-tabs" role="tablist" aria-label="Main Sections">
+      <button type="button" class="wtab active" data-wtab="browser" aria-selected="true">✉️ Emails &amp; Browser <span id="tabDraftsCount" class="tab-pill" hidden>0</span></button>
+      <button type="button" class="wtab" data-wtab="crm" aria-selected="false">💰 Work, Bounties &amp; Earnings</button>
+      <button type="button" class="wtab" data-wtab="live" aria-selected="false">📡 Real-Time Activity</button>
+    </nav>
+
+    <!-- TAB 1: SIMPLE EMAILS & IN-APP BROWSER -->
+    <section id="wtab-browser" class="wpanel">
+      <div class="studio-grid">
+        <!-- Left: Simple In-App Browser -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>In-App Browser</h2>
+              <p class="muted small">Open Gmail, job sites, bug bounties, or inspect any website safely</p>
+            </div>
+            <span id="browserModeChip" class="soft-pill">Ready</span>
+          </div>
+
+          <div class="browser-bar">
+            <input id="browserUrlInput" type="url" placeholder="Paste any website or GitHub link…" value="https://github.com/priyeshskulkarni/shipcheck" />
+            <button id="btnExploreUrl" class="btn btn-primary" type="button">Go</button>
+            <button id="btnNativeOpen" class="btn btn-ghost" type="button" title="Open in full browser window">↗ Open</button>
+          </div>
+
+          <div class="bookmark-bar">
+            <button type="button" class="bm-btn" data-native="1" data-url="https://mail.google.com/mail/u/0/#inbox">📧 Gmail</button>
+            <button type="button" class="bm-btn" data-native="1" data-url="https://www.upwork.com/nx/search/jobs/?q=python+OR+typescript+OR+ai+OR+security+OR+bug+fix&sort=recency">💼 Upwork</button>
+            <button type="button" class="bm-btn" data-native="1" data-url="https://hackerone.com/opportunities/all">🎯 HackerOne</button>
+            <button type="button" class="bm-btn" data-native="1" data-url="https://immunefi.com/bug-bounty/">🛡 Immunefi</button>
+            <button type="button" class="bm-btn" data-native="1" data-url="https://app.opire.dev/">🏆 Opire</button>
+            <button type="button" class="bm-btn" data-native="1" data-url="https://devpost.com/hackathons">🚀 Hackathons</button>
+            <button type="button" class="bm-btn" data-native="1" data-url="https://www.linkedin.com/search/results/content/?keywords=looking%20for%20freelance%20developer%20OR%20ai&sortBy=%22date_posted%22">🔗 LinkedIn</button>
+            <button type="button" class="bm-btn" data-native="1" data-url="https://www.skydo.com/">💳 Payouts</button>
+            <select id="localReportSelect" aria-label="View saved code report">
+              <option value="">📄 Saved Reports…</option>
+            </select>
+          </div>
+
+          <div id="browserViewport" class="browser-viewport">
+            <div class="browser-empty">
+              <h3>Explore or View Reports Here</h3>
+              <p>Click <strong>Gmail</strong>, <strong>Upwork</strong>, or <strong>HackerOne</strong> above to browse, paste any company website to find their contact email, or pick a <strong>Saved Report</strong> to inspect it right here.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Clean Email Studio -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Email Composer</h2>
+              <p class="muted small">Review AI-written emails before anything is sent</p>
+            </div>
+            <span id="emailCapBadge" class="soft-pill">0 / 15 Sent Today</span>
+          </div>
+
+          <div class="draft-selector-row">
+            <select id="draftSelect" aria-label="Choose email draft">
+              <option value="">+ Write a New Email…</option>
+            </select>
+            <button id="btnDraftNextLeads" class="btn btn-ghost" type="button">✨ Auto-Write Drafts</button>
+          </div>
+
+          <form id="emailComposerForm" class="clean-form">
+            <input type="hidden" id="compDraftId" value="" />
+            <label>To
+              <input id="compTo" type="email" placeholder="founder@company.com" />
+            </label>
+            <label>Subject
+              <input id="compSubject" type="text" placeholder="Short, clear subject line" required />
+            </label>
+            <label>Message
+              <textarea id="compBody" rows="10" placeholder="Your email message appears here…" required></textarea>
+            </label>
+
+            <div class="btn-row">
+              <button id="btnOpenGmailCompose" class="btn btn-primary" type="button">📧 Open in Gmail</button>
+              <button id="btnSaveDraft" class="btn btn-ghost" type="submit">💾 Save Draft</button>
+              <button id="btnApproveDraft" class="btn btn-ghost" type="button" title="Mark approved for automated send queue">✓ Approve</button>
+              <button id="btnMarkSent" class="btn btn-success" type="button">✓ Mark Sent</button>
+              <button id="btnRejectDraft" class="btn btn-subtle-danger" type="button">Delete</button>
+            </div>
+
+            <!-- Simple Direct Send Bar (Shows automatically if Gmail connected in Settings) -->
+            <div id="directSendBox" class="direct-send-box">
+              <div class="row-between">
+                <span id="smtpStatusNote" class="muted small">Want 1-click sending without opening Gmail? Connect Gmail in Settings.</span>
+                <button type="button" id="btnShortcutGmailSettings" class="link-btn">Connect Gmail →</button>
+              </div>
+              <div id="directSendControls" class="direct-send-controls" hidden>
+                <label class="check-row">
+                  <input id="smtpConfirmCheck" type="checkbox" />
+                  <span>I checked this email and approve sending it to <strong id="confirmEmailPreview">—</strong></span>
+                </label>
+                <button id="btnSendSmtp" class="btn btn-success" type="button">🚀 Send Directly Now</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WORK, BUG BOUNTIES & EARNINGS -->
+    <section id="wtab-crm" class="wpanel" hidden>
+      <div class="kpi-strip">
+        <div class="kpi-box"><span>Earned This Month</span><strong id="crmCash" class="accent-green">$0</strong></div>
+        <div class="kpi-box"><span>Daily Pace Needed</span><strong id="crmPace" class="accent-cyan">$167/d</strong></div>
+        <div class="kpi-box"><span>Open Bounty Pool</span><strong id="crmBountyPool" class="accent-amber">$0</strong></div>
+        <div class="kpi-box"><span>Reply Rate / Funnel</span><strong id="crmFunnel">0% (0/0)</strong></div>
+      </div>
+
+      <!-- Automated Live Analysis Card (Oracle) -->
+      <div id="autoAnalysisCard" class="card analysis-banner">
+        <div class="row-between">
+          <div>
+            <h3>📊 Automated Live Analysis</h3>
+            <p id="analysisSubline" class="muted small">Updated automatically by Oracle across all leads, bounties &amp; emails</p>
+          </div>
+          <span id="analysisAutoBadge" class="status-badge ok">Auto-Tracking Active</span>
+        </div>
+        <ul id="analysisActionsList" class="analysis-list"></ul>
+      </div>
+
+      <div class="subbar">
+        <div class="pill-tabs" role="tablist">
+          <button type="button" class="subpill active" data-sub="leads">Clients &amp; Startups</button>
+          <button type="button" class="subpill" data-sub="bounties">Bug Bounties &amp; Contests</button>
+          <button type="button" class="subpill" data-sub="tasks">My To-Do List</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnToggleAddLead" class="btn btn-ghost" type="button">+ Add Opportunity</button>
+          <button id="btnToggleAddCash" class="btn btn-success" type="button">+ Record Payment</button>
+        </div>
+      </div>
+
+      <!-- Clean Collapsible Add Forms (Hidden by default to keep UI minimal!) -->
+      <form id="addLeadForm" class="card inline-drawer" hidden>
+        <div class="row-between"><h3>Add New Client or Project</h3><button type="button" class="icon-x" data-close-drawer="addLeadForm">×</button></div>
+        <div class="form-row-4">
+          <input id="nlName" required placeholder="Company or Client Name" />
+          <input id="nlEmail" placeholder="Email or Contact" />
+          <input id="nlUrl" placeholder="Website or Project Link" />
+          <input id="nlDeal" type="number" min="100" step="100" value="1500" placeholder="Amount ($)" />
+        </div>
+        <div class="form-row-2">
+          <input id="nlHook" required placeholder="What problem can you solve for them?" />
+          <button type="submit" class="btn btn-primary">Save Opportunity</button>
+        </div>
+      </form>
+
+      <form id="addRevenueForm" class="card inline-drawer" hidden>
+        <div class="row-between"><h3>Record Money Earned</h3><button type="button" class="icon-x" data-close-drawer="addRevenueForm">×</button></div>
+        <div class="form-row-4">
+          <input id="rvLabel" required placeholder="Client or Bounty Name" />
+          <input id="rvAmount" required type="number" min="1" step="1" placeholder="Amount Earned ($)" />
+          <select id="rvRail">
+            <option value="Skydo">Skydo</option>
+            <option value="Wise Business">Wise Business</option>
+            <option value="Upwork">Upwork</option>
+            <option value="Payoneer">Payoneer</option>
+            <option value="Direct / Crypto">Direct / Crypto</option>
+          </select>
+          <input id="rvFira" placeholder="Receipt / Invoice # (optional)" />
+        </div>
+        <button type="submit" class="btn btn-success">Add to Monthly Earnings</button>
+      </form>
+
+      <!-- Sub-panel: Clients & Startups -->
+      <div id="sub-leads" class="card subpanel">
+        <div class="card-head">
+          <h2>Clients &amp; Startups</h2>
+          <div class="btn-row">
+            <button id="btnQuickAuditNext" class="btn btn-ghost" type="button">Check Next Codebase</button>
+            <button id="btnQuickScout" class="btn btn-primary" type="button">Find New Startups</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Company</th><th>Contact</th><th>Opportunity</th><th>Value</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="leadsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-panel: Bug Bounties -->
+      <div id="sub-bounties" class="card subpanel" hidden>
+        <div class="card-head">
+          <h2>All Bug Bounties &amp; Cash Contests</h2>
+          <button id="btnScanBounties" class="btn btn-primary" type="button">Scan Fresh Bounties</button>
+        </div>
+        <div id="bountiesList" class="card-list"></div>
+      </div>
+
+      <!-- Sub-panel: To-Do List -->
+      <div id="sub-tasks" class="card subpanel" hidden>
+        <div class="card-head">
+          <h2>Your Daily Checklist</h2>
+          <button id="btnSyncSchedule" class="btn btn-ghost" type="button">Update Follow-Ups</button>
+        </div>
+        <div id="tasksList" class="card-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REAL-TIME ACTIVITY (Simple, Plain English) -->
+    <section id="wtab-live" class="wpanel" hidden>
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Live Team Progress</h2>
+              <p id="wfSummaryText" class="muted small">Click "Find Work &amp; Draft Emails" above to watch your 9 assistants work step by step.</p>
+            </div>
+            <span id="workflowBadge" class="status-badge idle">Standing By</span>
+          </div>
+          <div class="wf-progress-track"><div id="wfProgressBar" class="wf-progress-fill"></div></div>
+          <ol id="wfStepList" class="wf-step-list"></ol>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Real-Time Log</h2>
+              <p class="muted small">Only actual completed actions appear here</p>
+            </div>
+            <button id="btnRunHealth" class="btn btn-ghost" type="button">Run Quick Check</button>
+          </div>
+          <ul id="liveFeedList" class="live-feed"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GUIDED SETTINGS & CONNECTIONS MODAL (Non-Tech Friendly!) -->
+  <dialog id="settingsModal" class="modal" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="settingsTitle">Settings &amp; Connections</h2>
+        <p class="muted small">Connect your accounts in 1 minute. Passwords stay safely on your laptop only.</p>
+      </div>
+      <button type="button" id="btnCloseSettings" class="icon-x" aria-label="Close settings">×</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- 1. GitHub Connection -->
+      <section class="conn-card">
+        <div class="row-between">
+          <div>
+            <h3>1. GitHub Account</h3>
+            <p class="muted small">Lets your assistants find paid startups, bug bounties, and code issues automatically.</p>
+          </div>
+          <span id="ghConnBadge" class="status-badge idle">Checking…</span>
+        </div>
+        <p id="ghConnText" class="small"></p>
+        <div class="btn-row">
+          <button type="button" id="btnGhWebLogin" class="btn btn-primary">Sign In with GitHub (Browser)</button>
+          <button type="button" id="btnGhRefresh" class="btn btn-ghost">↻ Refresh Status</button>
+        </div>
+        <details class="helper-toggle">
+          <summary>Or paste a GitHub Token instead</summary>
+          <div class="form-row-2" style="margin-top:8px">
+            <input id="ghTokenInput" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…" />
+            <button type="button" id="btnGhSaveToken" class="btn btn-ghost">Connect Token</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2. Gmail Connection -->
+      <section class="conn-card">
+        <div class="row-between">
+          <div>
+            <h3>2. Gmail Account</h3>
+            <p class="muted small">Enables 1-click approved email sending &amp; automatic reply checks. (Optional — "Open in Gmail" always works without this!)</p>
+          </div>
+          <span id="gmailConnBadge" class="status-badge idle">Checking…</span>
+        </div>
+        <p id="gmailConnText" class="small"></p>
+        <div class="form-row-2">
+          <input id="setGmailAddr" type="email" placeholder="yourname@gmail.com" />
+          <input id="setGmailAppPw" type="password" autocomplete="off" placeholder="16-char Gmail App Password (leave blank to keep)" />
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnSaveGmail" class="btn btn-primary">Save Gmail</button>
+          <button type="button" id="btnTestGmail" class="btn btn-ghost">✓ Test Connection</button>
+          <button type="button" id="btnDisconnectGmail" class="btn btn-subtle-danger">Disconnect</button>
+          <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" class="link-btn">Get Gmail App Password ↗</a>
+        </div>
+        <p class="muted tiny">Tip: In Google Account → Security → 2-Step Verification → App passwords → create one named "Revenue_OS" and paste the 16 characters here.</p>
+      </section>
+
+      <!-- 3. Automation, Goal & Safety -->
+      <section class="conn-card">
+        <h3>3. Automation, Goal &amp; Safety</h3>
+        <form id="settingsForm" class="clean-form">
+          <div class="form-row-3">
+            <label>Monthly Goal ($)
+              <input id="setTarget" type="number" min="500" step="100" value="5000" />
+            </label>
+            <label>Max Emails / Day (Anti-Spam)
+              <input id="setDailyCap" type="number" min="1" max="30" value="15" />
+            </label>
+            <label>Search Focus
+              <select id="setTopic">
+                <option value="all">Everything (Maximum Earnings)</option>
+                <option value="saas">SaaS &amp; Startups</option>
+                <option value="security">Security &amp; Bug Bounties</option>
+                <option value="ai agent">AI &amp; Automation</option>
+                <option value="web3">Web3 &amp; Smart Contracts</option>
+                <option value="mobile">Mobile Apps</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label>Your Payout Account Note (shown in offers)
+              <input id="setPayoutRails" type="text" placeholder="e.g. Wise Business / Skydo / Upwork" />
+            </label>
+            <label>Auto-Run Cycle (min)
+              <input id="setAutopilotInterval" type="number" min="15" max="240" step="5" value="45" />
+            </label>
+          </div>
+          <label class="check-row">
+            <input id="setAutopilotToggle" type="checkbox" checked />
+            <span><strong>⚡ 100% Automated Auto-Pilot</strong> — auto-discovers startups &amp; bounties, checks replies, drafts follow-ups &amp; runs live analysis</span>
+          </label>
+          <label class="check-row">
+            <input id="setAutoSendToggle" type="checkbox" />
+            <span><strong>🚀 Auto-Send Approved Emails</strong> — automatically sends drafts you mark "Approved" via Gmail (respects daily cap)</span>
+          </label>
+          <div class="row-between">
+            <label class="check-row">
+              <input id="setPauseToggle" type="checkbox" />
+              <span><strong>Pause All Assistants</strong> (emergency stop switch)</span>
+            </label>
+            <button type="submit" class="btn btn-primary">Save Preferences</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>

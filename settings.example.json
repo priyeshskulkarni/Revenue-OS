@@ -1,0 +1,12 @@
+{
+  "monthly_target_usd": 5000,
+  "daily_send_cap": 15,
+  "search_topic": "all",
+  "payout_rails": "Wise Business / Skydo / Upwork",
+  "autopilot_enabled": true,
+  "autopilot_interval_minutes": 45,
+  "auto_send_approved": false,
+  "paused": false,
+  "theme": "dark",
+  "smtp_user": ""
+}

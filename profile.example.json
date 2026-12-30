@@ -1,0 +1,12 @@
+{
+  "name": "Your Name",
+  "title": "AI/ML & Full-Stack Engineer",
+  "email": "you@example.com",
+  "github": "https://github.com/yourhandle",
+  "portfolio": "https://yourportfolio.example.com",
+  "focus_areas": [
+    "AI & Multi-Agent Systems",
+    "Static Security & Production Audits",
+    "FastAPI / Python / TypeScript Full-Stack Engineering"
+  ]
+}

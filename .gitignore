@@ -1,0 +1,24 @@
+# Local runtime state, CRM databases, private outreach drafts & credentials (NEVER commit!)
+data/
+outbox/
+reports/
+logs/
+settings.json
+profile.json
+.env
+*.sqlite3
+*.db
+
+# Build artifacts & desktop binaries
+build/
+dist/
+*.exe
+*.spec
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Temporary audit outputs
+audit_report.html
+audit_summary.md
